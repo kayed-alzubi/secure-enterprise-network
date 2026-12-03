@@ -1,8 +1,6 @@
-Building configuration...
 
-Current configuration : 2146 bytes
 !
-! Last configuration change at 06:51:27 UTC Thu Nov 26 2026
+! Last configuration change at 12:10:31 UTC Thu Dec 3 2026
 !
 version 15.1
 service timestamps debug datetime msec
@@ -16,7 +14,7 @@ boot-start-marker
 boot-end-marker
 !
 !
-logging discriminator EXCESS severity drops 6 msg-body drops EXCESSCOLL
+logging discriminator EXCESS severity drops 6 msg-body drops EXCESSCOLL 
 logging buffered 50000
 logging console discriminator EXCESS
 enable secret <REMOVED>
@@ -25,9 +23,34 @@ no aaa new-model
 no ip icmp rate-limit unreachable
 !
 ip cef
+ip dhcp excluded-address 10.10.10.1 10.10.10.10
+ip dhcp excluded-address 10.10.20.1 10.10.20.10
+ip dhcp excluded-address 10.10.30.1 10.10.30.10
+ip dhcp excluded-address 10.10.50.1 10.10.50.10
+!
+ip dhcp pool VLAN10
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1 
+ dns-server 8.8.8.8 
+!
+ip dhcp pool VLAN20
+ network 10.10.20.0 255.255.255.0
+ default-router 10.10.20.1 
+ dns-server 8.8.8.8 
+!
+ip dhcp pool VLAN30
+ network 10.10.30.0 255.255.255.0
+ default-router 10.10.30.1 
+ dns-server 8.8.8.8 
+!
+ip dhcp pool VLAN50
+ network 10.10.50.0 255.255.255.0
+ default-router 10.10.50.1 
+ dns-server 8.8.8.8 
 !
 !
 no ip domain-lookup
+no ip igmp snooping
 no ipv6 cef
 ipv6 multicast rpf use-bgp
 !
@@ -47,72 +70,181 @@ ip tcp synwait-time 5
 !
 !
 !
-interface Ethernet0/0
+interface Port-channel1
+ switchport
  switchport trunk encapsulation dot1q
- switchport trunk native vlan 999
+ switchport trunk native vlan 998
+ switchport trunk allowed vlan 10,20,30,40,50,99,100
+ switchport mode trunk
+!
+interface Ethernet0/0
+ description Trunk-to-access-SW1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 998
  switchport trunk allowed vlan 10,20,30,40,50,99
  switchport mode trunk
  duplex auto
 !
 interface Ethernet0/1
+ description Po1-member-to-core-SW2
  switchport trunk encapsulation dot1q
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10,20,30,40,50,99
+ switchport trunk native vlan 998
+ switchport trunk allowed vlan 10,20,30,40,50,99,100
  switchport mode trunk
  duplex auto
+ channel-group 1 mode active
 !
 interface Ethernet0/2
+ description Trunk-to-access-SW2
  switchport trunk encapsulation dot1q
- switchport trunk native vlan 999
+ switchport trunk native vlan 998
  switchport trunk allowed vlan 10,20,30,40,50,99
  switchport mode trunk
  duplex auto
 !
 interface Ethernet0/3
+ description Po1-member-to-core-SW2
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 998
+ switchport trunk allowed vlan 10,20,30,40,50,99,100
+ switchport mode trunk
  duplex auto
+ channel-group 1 mode active
 !
 interface Ethernet1/0
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet1/1
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet1/2
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet1/3
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet2/0
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet2/1
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet2/2
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet2/3
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet3/0
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet3/1
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet3/2
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Ethernet3/3
+ switchport access vlan 999
+ switchport mode access
+ shutdown
  duplex auto
 !
 interface Vlan1
  no ip address
  shutdown
 !
+interface Vlan10
+ description Gateway-Mgmt-Staff
+ ip address 10.10.10.2 255.255.255.0
+ standby use-bia
+ standby version 2
+ standby 10 ip 10.10.10.1
+ standby 10 priority 110
+ standby 10 preempt
+!
+interface Vlan20
+ description Gateway-Finance
+ ip address 10.10.20.2 255.255.255.0
+ standby use-bia
+ standby version 2
+ standby 20 ip 10.10.20.1
+ standby 20 preempt
+!
+interface Vlan30
+ description Gateway-IT
+ ip address 10.10.30.2 255.255.255.0
+ standby use-bia
+ standby version 2
+ standby 30 ip 10.10.30.1
+ standby 30 priority 110
+ standby 30 preempt
+!
+interface Vlan40
+ description Gateway-Servers
+ ip address 10.10.40.2 255.255.255.0
+ standby use-bia
+ standby version 2
+ standby 40 ip 10.10.40.1
+ standby 40 preempt
+!
+interface Vlan50
+ description Gateway-Guest
+ ip address 10.10.50.2 255.255.255.0
+ standby use-bia
+ standby version 2
+ standby 50 ip 10.10.50.1
+ standby 50 priority 110
+ standby 50 preempt
+!
 interface Vlan99
+ description Network-Mgmt
  ip address 10.10.99.11 255.255.255.0
+ standby version 2
+ standby 99 ip 10.10.99.1
+ standby 99 priority 110
+ standby 99 preempt
+!
+interface Vlan100
+ description Gateway-DMZ
+ ip address 10.10.100.2 255.255.255.0
+ standby use-bia
+ standby version 2
+ standby 100 ip 10.10.100.1
+ standby 100 preempt
 !
 !
 !
@@ -123,7 +255,7 @@ no ip http server
 !
 control-plane
 !
-banner motd ^C Autorized Access Only ^C
+banner motd  Autorized Access Only 
 !
 line con 0
  privilege level 15

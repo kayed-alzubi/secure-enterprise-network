@@ -15,7 +15,7 @@ monitoring, automation) is built on top of it.
 - The default gateway of every VLAN os the **'.1'** address.
 - Point-to-point WAN links use '/30'; router loopbacks use '/32' .
 - Unused switch ports go into VLAN 999 and are shut down. 
-- Trunk native VLAN is 999 (unused, carries no traffic).
+- Trunk native VLAN is 998 (unused, carries no traffic).
 
 
 ## 3.Sites
@@ -37,6 +37,7 @@ monitoring, automation) is built on top of it.
 | 50 | Guest | 10.10.50.0/24 | 10.10.50.1 | Guests: internet only |
 | 99 | Network-Mgmt | 10.10.99.0/24 | 10.10.99.1 | Management of network devices |
 | 100 | DMZ | 10.10.100.0/24 | 10.10.100.1 | Servers exposed to the internet |
+| 998 | Native | none | none | Trunk native VLAN (unused, carries no traffic) |
 | 999 | Blackhole | none | none | Unused ports (shutdown) |
 
 ## 5. Branch VLANs
@@ -76,6 +77,25 @@ monitoring, automation) is built on top of it.
 | Access-SW2 | Vlan99 | 10.10.99.13/24 |
 | Core-SW2 | Vlan99 | 10.10.99.14/24 |
 
+
+## HQ HSRP Gateways (HSRP v2, group number = VLAN ID)
+
+| VLAN | Virtual IP (gateway) | Core-SW1 | Core-SW2 | Active router (priority 110) |
+|------|----------------------|----------|----------|------------------------------|
+| 10 | 10.10.10.1 | 10.10.10.2 | 10.10.10.3 | Core-SW1 |
+| 20 | 10.10.20.1 | 10.10.20.2 | 10.10.20.3 | Core-SW2 |
+| 30 | 10.10.30.1 | 10.10.30.2 | 10.10.30.3 | Core-SW1 |
+| 40 | 10.10.40.1 | 10.10.40.2 | 10.10.40.3 | Core-SW2 |
+| 50 | 10.10.50.1 | 10.10.50.2 | 10.10.50.3 | Core-SW1 |
+| 99 | 10.10.99.1 | 10.10.99.11 | 10.10.99.14 | Core-SW1 |
+| 100 | 10.10.100.1 | 10.10.100.2 | 10.10.100.3 | Core-SW2 |
+
+Active roles are split between the two core switches (load balancing). Preempt is enabled everywhere.
+
+## HQ DHCP
+
+DHCP pools run on Core-SW1 for VLANs 10, 20, 30 and 50 (addresses .1-.10 excluded, DNS 8.8.8.8). VLAN 40 and VLAN 100 use static addresses. Example static host: PC4 (server) 10.10.40.10/24.
+Planned: move DHCP to a dedicated server in VLAN 40 with `ip helper-address` on each SVI.
 
 ## 8. Notes
 
