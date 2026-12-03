@@ -59,6 +59,15 @@ monitoring, automation) is built on top of it.
 | Branch 1 - ISP | 203.0.113.4/30 | 203.0.113.5 | 203.0.113.6 |
 | Branch 2 - ISP | 203.0.113.8/30 | 203.0.113.9 | 203.0.113.10 |
 
+## 6.1 HQ Internal Links (Core ↔ HQ-R1)
+
+| Link | Network | Core side | HQ-R1 side | Core interface |
+|------|---------|-----------|------------|----------------|
+| Core-SW1 - HQ-R1 | 10.10.0.0/30 | 10.10.0.1 | 10.10.0.2 | Ethernet1/0 |
+| Core-SW2 - HQ-R1 | 10.10.0.4/30 | 10.10.0.5 | 10.10.0.6 | Ethernet1/0 |
+
+`10.10.0.0/24` is reserved for HQ point-to-point links (no VLAN uses it).
+
 ## 7. Router Loopbacks
 
 | Router | Loopback | Used for |
@@ -66,6 +75,9 @@ monitoring, automation) is built on top of it.
 | HQ-R1 | 10.255.0.1/32 | Router ID (OSPF/BGP) |
 | BR1-R1 | 10.255.0.2/32 | Router ID (OSPF/BGP) |
 | BR2-R1 | 10.255.0.3/32 | Router ID (OSPF/BGP) |
+| Core-SW1 | 10.255.0.4/32 | Router ID (OSPF) |
+| Core-SW2 | 10.255.0.5/32 | Router ID (OSPF) |
+| ISP-R | 8.8.8.8/32 | Simulated Internet (lab only) |
 
 
 ## HQ Switch Management Addresses (VLAN 99)
@@ -77,6 +89,15 @@ monitoring, automation) is built on top of it.
 | Access-SW2 | Vlan99 | 10.10.99.13/24 |
 | Core-SW2 | Vlan99 | 10.10.99.14/24 |
 
+
+## Branch Switch Management Addresses (VLAN 99)
+
+| Device | Interface | IP Address | Default Gateway |
+|--------|-----------|------------|-----------------|
+| BR1-SW | Vlan99 | 10.20.99.2/24 | 10.20.99.1 |
+| BR2-SW | Vlan99 | 10.30.99.2/24 | 10.30.99.1 |
+
+Branch DHCP runs on the branch router (VLANs 10 and 20, addresses .1-.10 excluded).
 
 ## HQ HSRP Gateways (HSRP v2, group number = VLAN ID)
 
@@ -101,3 +122,6 @@ Planned: move DHCP to a dedicated server in VLAN 40 with `ip helper-address` on 
 
 - 203.0.113.0/24 is a documentation range (TEST-NET-3), which is fine for a lab.
 - Router names above are placeholders; rename them to match your GNS3 topology.
+-  10.255.0.0/24 is reserved for loopbacks (/32 each). Allocated sequentially: .1-.3 routers, .4-.5 core switches.
+- 10.10.0.0/24 is reserved for HQ point-to-point links (/30 each).
+- ISP-R uses 8.8.8.8/32 on Loopback0 to simulate the Internet. Do not connect the lab to the real Internet with this address.
