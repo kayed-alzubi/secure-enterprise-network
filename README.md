@@ -19,3 +19,4 @@ A hypothetical company consists of a headquarters (HQ) and two branches, featuri
 - DHCP is currently hosted on Core-SW1 (single point of failure). Planned migration to a dedicated redundant DHCP server.
 - On IOU images, shutting down one EtherChannel member caused a prolonged traffic loss, although LACP suspended the port. To be re-tested on IOSvL2 or real hardware. Details in [Day 3](docs/02-day3-hq-routing-and-ha.md).
 - `switchport nonegotiate` is not supported by the IOU image; trunks are configured statically.
+- - **NAT + CEF bug (lab only):** On the emulated Dynamips router image, CEF-switched NAT dropped translated ICMP packets (UDP was not affected). Fixed by disabling CEF on HQ-R1 (`no ip cef`). On real hardware CEF should stay enabled.
