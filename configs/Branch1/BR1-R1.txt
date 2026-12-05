@@ -1,0 +1,173 @@
+Building configuration...
+
+Current configuration : 2387 bytes
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname BR1-R1
+!
+boot-start-marker
+boot-end-marker
+!
+!
+no aaa new-model
+memory-size iomem 5
+no ip icmp rate-limit unreachable
+no ip cef
+!
+!
+no ip dhcp use vrf connected
+ip dhcp excluded-address 10.20.10.1 10.20.10.10
+ip dhcp excluded-address 10.20.20.1 10.20.20.10
+!
+ip dhcp pool BR1-VLAN10
+   network 10.20.10.0 255.255.255.0
+   default-router 10.20.10.1
+   dns-server 8.8.8.8
+!
+ip dhcp pool BR1-VLAN20
+   network 10.20.20.0 255.255.255.0
+   default-router 10.20.20.1
+   dns-server 8.8.8.8
+!
+!
+no ip domain lookup
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+archive
+ log config
+  hidekeys
+!
+!
+!
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+interface Loopback0
+ description Router-ID
+ ip address 10.255.0.2 255.255.255.255
+!
+interface FastEthernet0/0
+ description To-ISP
+ ip address 203.0.113.5 255.255.255.252
+ ip nat outside
+ ip virtual-reassembly
+ duplex auto
+ speed auto
+!
+interface Serial0/0
+ no ip address
+ shutdown
+ clock rate 2000000
+!
+interface FastEthernet0/1
+ description Trunk-to-BR1-SW
+ no ip address
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/1.10
+ description Gateway-Staff
+ encapsulation dot1Q 10
+ ip address 10.20.10.1 255.255.255.0
+ ip nat inside
+ ip virtual-reassembly
+!
+interface FastEthernet0/1.20
+ description Gateway-Finance
+ encapsulation dot1Q 20
+ ip address 10.20.20.1 255.255.255.0
+ ip nat inside
+ ip virtual-reassembly
+!
+interface FastEthernet0/1.99
+ description Gateway-Mgmt
+ encapsulation dot1Q 99
+ ip address 10.20.99.1 255.255.255.0
+ ip nat inside
+ ip virtual-reassembly
+!
+interface Serial0/1
+ no ip address
+ shutdown
+ clock rate 2000000
+!
+interface Serial0/2
+ no ip address
+ shutdown
+ clock rate 2000000
+!
+interface FastEthernet1/0
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+!
+ip forward-protocol nd
+ip route 0.0.0.0 0.0.0.0 203.0.113.6
+!
+!
+no ip http server
+no ip http secure-server
+ip nat inside source list 1 interface FastEthernet0/0 overload
+!
+access-list 1 remark BR1-internal-networks-for-NAT
+access-list 1 permit 10.0.0.0 0.255.255.255
+no cdp log mismatch duplex
+!
+!
+!
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line vty 0 4
+ login
+!
+!
+end
