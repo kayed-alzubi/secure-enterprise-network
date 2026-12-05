@@ -1,4 +1,8 @@
+Building configuration...
 
+Current configuration : 5172 bytes
+!
+! Last configuration change at 06:32:52 UTC Sat Dec 5 2026
 !
 version 15.1
 service timestamps debug datetime msec
@@ -12,7 +16,7 @@ boot-start-marker
 boot-end-marker
 !
 !
-logging discriminator EXCESS severity drops 6 msg-body drops EXCESSCOLL 
+logging discriminator EXCESS severity drops 6 msg-body drops EXCESSCOLL
 logging buffered 50000
 logging console discriminator EXCESS
 enable secret <REMOVED>
@@ -43,6 +47,10 @@ ip tcp synwait-time 5
 !
 !
 !
+!
+interface Loopback0
+ description Router-ID
+ ip address 10.255.0.5 255.255.255.255
 !
 interface Port-channel1
  switchport
@@ -86,10 +94,9 @@ interface Ethernet0/3
  channel-group 1 mode active
 !
 interface Ethernet1/0
- switchport access vlan 999
- switchport mode access
- shutdown
- duplex auto
+ description To-HQ-R1
+ no switchport
+ ip address 10.10.0.5 255.255.255.252
 !
 interface Ethernet1/1
  switchport access vlan 999
@@ -219,6 +226,21 @@ interface Vlan100
  standby 100 priority 110
  standby 100 preempt
 !
+router ospf 1
+ router-id 10.255.0.5
+ passive-interface default
+ no passive-interface Ethernet1/0
+ no passive-interface Vlan99
+ network 10.10.0.4 0.0.0.3 area 0
+ network 10.10.10.0 0.0.0.255 area 0
+ network 10.10.20.0 0.0.0.255 area 0
+ network 10.10.30.0 0.0.0.255 area 0
+ network 10.10.40.0 0.0.0.255 area 0
+ network 10.10.50.0 0.0.0.255 area 0
+ network 10.10.99.0 0.0.0.255 area 0
+ network 10.10.100.0 0.0.0.255 area 0
+ network 10.255.0.5 0.0.0.0 area 0
+!
 !
 !
 no ip http server
@@ -228,7 +250,7 @@ no ip http server
 !
 control-plane
 !
-banner motd  Authorized Access Only 
+banner motd ^C Authorized Access Only ^C
 !
 line con 0
  privilege level 15
