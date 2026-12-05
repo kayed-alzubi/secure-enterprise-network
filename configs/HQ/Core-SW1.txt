@@ -20,7 +20,8 @@ boot-end-marker
 logging discriminator EXCESS severity drops 6 msg-body drops EXCESSCOLL
 logging buffered 50000
 logging console discriminator EXCESS
-enable secret <REMOVED>!
+enable secret <REMOVED>
+!
 no aaa new-model
 no ip icmp rate-limit unreachable
 !
