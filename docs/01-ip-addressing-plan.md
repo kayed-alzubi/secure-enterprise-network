@@ -12,7 +12,7 @@ monitoring, automation) is built on top of it.
 
 - Each site gets its own '/16' block, and the **second octet identifies the site**.
 - **VLAN ID = third octet**, so VLAN 20 is always 'x.x.20.0/24'.
-- The default gateway of every VLAN os the **'.1'** address.
+- The default gateway of every VLAN is the **'.1'** address.
 - Point-to-point WAN links use '/30'; router loopbacks use '/32' .
 - Unused switch ports go into VLAN 999 and are shut down. 
 - Trunk native VLAN is 998 (unused, carries no traffic).
@@ -30,7 +30,7 @@ monitoring, automation) is built on top of it.
 
 | VLAN | Name | Network | Gateway | Purpose |
 |------|------|---------|---------|---------|
-| 10 | Management-staff | 10.10.10.0/24 | 10.10.10.1 | Mangement staff user | 
+| 10 | Management-staff | 10.10.10.0/24 | 10.10.10.1 | Management staff users | 
 | 20 | Finance | 10.10.20.0/24 | 10.10.20.1 | Finance department (restricted access) |
 | 30 | IT | 10.10.30.0/24 | 10.10.30.1 | IT team |
 | 40 | Servers | 10.10.40.0/24 | 10.10.40.1 | Internal servers |
@@ -68,6 +68,19 @@ monitoring, automation) is built on top of it.
 
 `10.10.0.0/24` is reserved for HQ point-to-point links (no VLAN uses it).
 
+## 6.2 Public Blocks and BGP (Day 5)
+
+Simulated public blocks use the RFC 5737 documentation ranges. Each block is configured on `Loopback100` of the site router and announced to the ISP with eBGP.
+
+| Site | Router | AS | Public block | Loopback100 |
+|------|--------|----|--------------|-------------|
+| ISP | ISP-R | 65000 | none | none |
+| HQ | HQ-R1 | 65010 | 198.51.100.0/24 | 198.51.100.1/24 |
+| Branch 1 | BR1-R1 | 65020 | 192.0.2.0/25 | 192.0.2.1/25 |
+| Branch 2 | BR2-R1 | 65030 | 192.0.2.128/25 | 192.0.2.129/25 |
+
+Private 10.x networks are never announced in BGP. Design details: [Day 5](04-day5-ebgp-isp.md).
+
 ## 7. Router Loopbacks
 
 | Router | Loopback | Used for |
@@ -77,7 +90,7 @@ monitoring, automation) is built on top of it.
 | BR2-R1 | 10.255.0.3/32 | Router ID (OSPF/BGP) |
 | Core-SW1 | 10.255.0.4/32 | Router ID (OSPF) |
 | Core-SW2 | 10.255.0.5/32 | Router ID (OSPF) |
-| ISP-R | 8.8.8.8/32 | Simulated Internet (lab only) |
+| ISP-R | 8.8.8.8/32 | Simulated Internet, BGP router ID (lab only) |
 
 
 ## HQ Switch Management Addresses (VLAN 99)

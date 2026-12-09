@@ -1,6 +1,6 @@
 Building configuration...
 
-Current configuration : 1388 bytes
+Current configuration : 2391 bytes
 !
 version 12.4
 service timestamps debug datetime msec
@@ -94,12 +94,42 @@ interface FastEthernet1/0
  duplex auto
  speed auto
 !
+router bgp 65000
+ no synchronization
+ bgp router-id 8.8.8.8
+ bgp log-neighbor-changes
+ neighbor 203.0.113.1 remote-as 65010
+ neighbor 203.0.113.1 description HQ-R1
+ neighbor 203.0.113.1 password <REMOVED>
+ neighbor 203.0.113.1 default-originate
+ neighbor 203.0.113.1 prefix-list CUST-HQ in
+ neighbor 203.0.113.1 maximum-prefix 5
+ neighbor 203.0.113.5 remote-as 65020
+ neighbor 203.0.113.5 description BR1-R1
+ neighbor 203.0.113.5 password <REMOVED>
+ neighbor 203.0.113.5 default-originate
+ neighbor 203.0.113.5 prefix-list CUST-BR1 in
+ neighbor 203.0.113.5 maximum-prefix 5
+ neighbor 203.0.113.9 remote-as 65030
+ neighbor 203.0.113.9 description BR2-R1
+ neighbor 203.0.113.9 password <REMOVED>
+ neighbor 203.0.113.9 default-originate
+ neighbor 203.0.113.9 prefix-list CUST-BR2 in
+ neighbor 203.0.113.9 maximum-prefix 5
+ no auto-summary
+!
 ip forward-protocol nd
 !
 !
 no ip http server
 no ip http secure-server
 !
+!
+ip prefix-list CUST-BR1 seq 5 permit 192.0.2.0/25
+!
+ip prefix-list CUST-BR2 seq 5 permit 192.0.2.128/25
+!
+ip prefix-list CUST-HQ seq 5 permit 198.51.100.0/24
 no cdp log mismatch duplex
 !
 !

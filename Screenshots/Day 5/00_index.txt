@@ -1,0 +1,46 @@
+Day 5 - eBGP with ISP - Screenshot index
+
+Step 1 - Public blocks (Loopback100)
+01  HQ-R1 Loopback100 198.51.100.1/24 in routing table, local ping OK
+02  BR1-R1 Loopback100 192.0.2.1/25
+03  BR2-R1 Loopback100 192.0.2.129/25
+04  ISP-R cannot reach any public block (before BGP)
+
+Step 2 - ISP-R
+05  Prefix-lists CUST-HQ / CUST-BR1 / CUST-BR2
+06  BGP process AS 65000
+07  HQ neighbor configured, state Idle
+08  All 3 neighbors Active + "No MD5 digest" (MD5 protection working)
+
+Step 3 - HQ-R1
+09  Prefix-lists HQ-OUT / DEFAULT-IN
+10  First session Up, default received (r = RIB-failure, static wins)
+11  ISP learned 198.51.100.0/24, ping now succeeds (after BGP)
+
+Step 4 - Branches
+12  ISP: 3 sessions up, 3 public blocks learned, pings succeed
+
+Step 5 - Static defaults removed
+13-15  HQ / BR1 / BR2 default now via BGP (B*, AD 20)
+16a-c  PC1 / PC5 / PC7 reach 8.8.8.8 via BGP
+
+Test 1 - Prefix hijack (BR1 announces HQ block)
+17   Hijack route in BR1 local table
+18   Layer 1: BR1 outbound filter blocks it (1 prefix advertised)
+19a  Outbound filter bypassed on purpose (2 prefixes advertised)
+19b  Layer 2: ISP inbound filter rejects it (only 1 path, from AS 65010)
+20   Test cleanup
+
+Test 2 - MD5 password
+21   Wrong key on BR2: Invalid MD5 digest, session Active, default lost
+22   Key restored, stale BADAUTH messages still appear
+23   Session restored, default back
+24a-b TCP connections on BR2 / ISP (no stuck connection visible)
+
+Test 3 - HQ uplink failure
+25a  HQ-R1: session Idle, no default
+25b  Core-SW1: OSPF default lost
+25c  PC1: destination unreachable
+25d  ISP: hold time expired (~3 min detection), HQ block removed
+25e  PC5 (branch) unaffected
+26a-d Link restored: session up, core default back, ISP routes back, PC1 OK

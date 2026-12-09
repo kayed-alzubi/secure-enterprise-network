@@ -1,6 +1,6 @@
 Building configuration...
 
-Current configuration : 2387 bytes
+Current configuration : 2953 bytes
 !
 version 12.4
 service timestamps debug datetime msec
@@ -74,6 +74,10 @@ interface Loopback0
  description Router-ID
  ip address 10.255.0.2 255.255.255.255
 !
+interface Loopback100
+ description Public-Block-Simulation
+ ip address 192.0.2.1 255.255.255.128
+!
 interface FastEthernet0/0
  description To-ISP
  ip address 203.0.113.5 255.255.255.252
@@ -130,14 +134,30 @@ interface FastEthernet1/0
  duplex auto
  speed auto
 !
+router bgp 65020
+ no synchronization
+ bgp router-id 10.255.0.2
+ bgp log-neighbor-changes
+ network 192.0.2.0 mask 255.255.255.128
+ neighbor 203.0.113.6 remote-as 65000
+ neighbor 203.0.113.6 description ISP-R
+ neighbor 203.0.113.6 password <REMOVED>
+ neighbor 203.0.113.6 prefix-list DEFAULT-IN in
+ neighbor 203.0.113.6 prefix-list BR1-OUT out
+ neighbor 203.0.113.6 maximum-prefix 5
+ no auto-summary
+!
 ip forward-protocol nd
-ip route 0.0.0.0 0.0.0.0 203.0.113.6
 !
 !
 no ip http server
 no ip http secure-server
 ip nat inside source list 1 interface FastEthernet0/0 overload
 !
+!
+ip prefix-list BR1-OUT seq 5 permit 192.0.2.0/25
+!
+ip prefix-list DEFAULT-IN seq 5 permit 0.0.0.0/0
 access-list 1 remark BR1-internal-networks-for-NAT
 access-list 1 permit 10.0.0.0 0.255.255.255
 no cdp log mismatch duplex
